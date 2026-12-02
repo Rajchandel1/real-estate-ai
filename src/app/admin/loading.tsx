@@ -1,0 +1,1 @@
+export default function Loading(){return <main className="page-skeleton" aria-busy="true"><div className="skeleton sk-title"/><div className="sk-row"><div className="skeleton sk-card"/><div className="skeleton sk-card"/><div className="skeleton sk-card"/></div><div className="skeleton sk-table"/></main>}

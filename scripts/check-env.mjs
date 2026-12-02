@@ -1,6 +1,6 @@
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);require('@next/env').loadEnvConfig(process.cwd());
-const required=['NEXT_PUBLIC_SUPABASE_URL','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY','DATABASE_URL','SUPABASE_SECRET_KEY','CRM_OWNER_EMAIL','AGENCY_SLUG'];
+const required=['NEXT_PUBLIC_SUPABASE_URL','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY','DATABASE_URL','SUPABASE_SECRET_KEY','CRM_OWNER_EMAIL'];
 if(process.argv.includes('--production'))required.push('APP_ORIGIN','NEXT_PUBLIC_TURNSTILE_SITE_KEY','TURNSTILE_SECRET_KEY','RATE_LIMIT_SECRET');
 const missing=required.filter(name=>!process.env[name]||/YOUR_|URL_ENCODED_PASSWORD/.test(process.env[name]));
 if(missing.length){console.error('Missing configuration: '+missing.join(', '));process.exit(1)}

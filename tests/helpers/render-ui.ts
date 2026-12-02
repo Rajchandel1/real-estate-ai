@@ -13,7 +13,7 @@ export function renderUI(file:string,exportName:string,props:Record<string,unkno
   const full=path.resolve(filename);if(cache.has(full))return cache.get(full)!.exports;
   const module={exports:{}};cache.set(full,module);
   const output=ts.transpileModule(readFileSync(full,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2020,esModuleInterop:true}});
-  runInNewContext(output.outputText,{module,exports:module.exports,console,process,setTimeout,clearTimeout,URL,crypto:globalThis.crypto,require:(name:string)=>{
+  runInNewContext(output.outputText,{module,exports:module.exports,console,process,setTimeout,clearTimeout,URL,URLSearchParams,crypto:globalThis.crypto,require:(name:string)=>{
    if(name.startsWith('@/app/actions/'))return new Proxy({},{get:()=>()=>{throw Error('Server action called while rendering')}});
    if(name==='next/link')return {__esModule:true,default:({children,prefetch,replace,scroll,onNavigate,...p}:any)=>createElement('a',p,children)};
    if(name==='next/navigation')return {useRouter:()=>({push(){},replace(){},prefetch(){}})};

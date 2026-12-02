@@ -3,7 +3,7 @@ const canonical=(value:unknown):string=>JSON.stringify(value,(_,v)=>v&&typeof v=
 /** Rebase disjoint edits without overwriting another user's changes to the same field/record. */
 export function mergeWorkspace(base:Workspace,local:Workspace,remote:Workspace):Workspace{
  const merged:Workspace={...remote,broker:{...remote.broker}};
- for(const key of Object.keys(local.broker) as (keyof Workspace['broker'])[]){if(local.broker[key]!==base.broker[key]){if(remote.broker[key]!==base.broker[key]&&remote.broker[key]!==local.broker[key])throw Error('Agency settings changed elsewhere. Download your draft before reloading.');merged.broker[key]=local.broker[key]}}
+ for(const key of Object.keys(local.broker) as (keyof Workspace['broker'])[]){if(local.broker[key]!==base.broker[key]){if(remote.broker[key]!==base.broker[key]&&remote.broker[key]!==local.broker[key])throw Error('Agency settings changed elsewhere. Download your draft before reloading.');Object.assign(merged.broker,{[key]:local.broker[key]})}}
  for(const table of ['properties','leads','visits'] as const){
   const before=new Map(base[table].map(x=>[x.id,canonical(x)])),mine=new Map(local[table].map(x=>[x.id,x])),theirs=new Map(remote[table].map(x=>[x.id,x]));
   for(const id of new Set([...before.keys(),...mine.keys()])){const original=before.get(id),next=mine.get(id),other=theirs.get(id);if(original===canonical(next))continue;

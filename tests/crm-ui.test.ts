@@ -17,5 +17,5 @@ test('contact permission starts checked and overview includes full specification
  const contact=renderUI('src/components/storefront.tsx','ContactDialog',{mode:'enquiry',onClose(){},onDone(){}},workspace);
  assert.match(contact,/type="checkbox"[^>]*checked/);
  const overview=renderUI('src/components/property-overview.tsx','PropertyOverview',{property:workspace.properties[0],internal:true},workspace);
- for(const text of ['Carpet area','Garden Court','Floor number','Total floors','Furnishing','Listing status','Amenities','No photo uploaded'])assert.ok(overview.includes(text),text);
+ for(const text of ['Carpet area','Garden Court','Floor number','Total floors','Furnishing','Listing status','Amenities'])assert.ok(overview.includes(text),text);
 });

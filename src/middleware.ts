@@ -9,4 +9,4 @@ export async function middleware(request:NextRequest){
  await supabase.auth.getClaims();
  return response;
 }
-export const config={matcher:['/app/:path*','/login','/auth/:path*']};
+export const config={matcher:['/admin/:path*','/app/:path*','/login','/auth/:path*']};

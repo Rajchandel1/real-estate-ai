@@ -19,6 +19,7 @@ export async function upsertRecord(c:PoolClient,table:EntityTable,agencyId:strin
  // Only schema-validated records reach this adapter. Identifiers come from a fixed union / object schema.
  const record:Record<string,unknown>={agency_id:agencyId};for(const [k,v] of Object.entries(item))if(v!==undefined)record[snake(k)]=v;
  if(table==='properties')for(const key of ['carpet_area','floor_number','total_floors'])if(!(key in record))record[key]=null;
+ if(table==='properties'&&!('images' in record))record.images=[];
  const keys=Object.keys(record),columns=keys.map(k=>'"'+k+'"').join(','),updates=keys.filter(k=>!['id','agency_id'].includes(k)).map(k=>`"${k}"=excluded."${k}"`).join(',');
  // jsonb_populate_record correctly decodes arrays, timestamps and nullable fields.
  await c.query(`insert into public.${table} (${columns}) select ${columns} from jsonb_populate_record(null::public.${table},$1::jsonb) on conflict(agency_id,id) do update set ${updates}`,[JSON.stringify(record)]);

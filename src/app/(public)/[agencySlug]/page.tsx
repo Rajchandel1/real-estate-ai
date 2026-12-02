@@ -1,7 +1,7 @@
-import {notFound} from 'next/navigation';
+import {notFound,redirect} from 'next/navigation';
 import {readPublicWorkspace} from '@/lib/workspace-server';
 import {WorkspaceProvider} from '@/store/workspace';
-import {Storefront} from '@/components/storefront';
+import {PublicCatalogue} from '@/components/public-catalogue';
 import type {Metadata} from 'next';
 export const dynamic='force-dynamic';
 export async function generateMetadata({params}:{params:Promise<{agencySlug:string}>}):Promise<Metadata>{
@@ -11,5 +11,5 @@ export async function generateMetadata({params}:{params:Promise<{agencySlug:stri
  return {title,description,openGraph:{title,description,type:'website'}};
 }
 export default async function Page({params}:{params:Promise<{agencySlug:string}>}){
- const {agencySlug}=await params;if(!/^[a-z0-9-]{2,80}$/.test(agencySlug))notFound();const data=await readPublicWorkspace(agencySlug);if(!data)notFound();return <WorkspaceProvider initialData={data} publicSlug={agencySlug}><Storefront/></WorkspaceProvider>
+ const {agencySlug}=await params;if(!/^[a-z0-9-]{2,80}$/.test(agencySlug))notFound();const data=await readPublicWorkspace(agencySlug);if(!data)notFound();if(data.broker.slug!==agencySlug)redirect('/'+data.broker.slug);return <WorkspaceProvider initialData={data} publicSlug={agencySlug}><PublicCatalogue/></WorkspaceProvider>
 }

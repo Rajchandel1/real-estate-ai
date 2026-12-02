@@ -16,3 +16,11 @@ test('failure preserves the latest draft and retry saves all later edits',async(
  await assert.rejects(queue.commit(v=>v+100),/Offline/);assert.equal(queue.snapshot.value,111);
  succeeds=true;await queue.retry();assert.equal(queue.confirmed,111);assert.equal(queue.snapshot.error,'');
 });
+
+test('server-assigned URL is adopted without losing edits made while a save was pending',async()=>{
+ type Data={name:string;slug:string;count:number};let release!:(result:{revision:number;value:Data})=>void;const writes:Data[]=[];
+ const queue=new OptimisticQueue<Data>({name:'Old',slug:'email-name',count:0},0,async(value,revision)=>{writes.push(value);if(writes.length===1)return new Promise(r=>{release=r});return {revision:revision+1,value}},()=>{},(_sent,current,canonical)=>({...current,slug:canonical.slug}));
+ const first=queue.commit(v=>({...v,name:'Green Homes'})),second=queue.commit(v=>({...v,count:1}));
+ release({revision:1,value:{...writes[0],slug:'green-homes-pro'}});await Promise.all([first,second]);
+ assert.equal(writes[1].slug,'green-homes-pro');assert.equal(writes[1].count,1);assert.equal(queue.snapshot.value.slug,'green-homes-pro');assert.equal(queue.confirmed.name,'Green Homes');
+});

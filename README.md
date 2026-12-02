@@ -1,4 +1,4 @@
-﻿# Property CRM
+﻿# Spac
 
 Next.js 15, React 19, Supabase Google Auth, server-only PostgreSQL and Supabase Storage.
 
@@ -7,7 +7,7 @@ Next.js 15, React 19, Supabase Google Auth, server-only PostgreSQL and Supabase 
 1. Run `npm ci` with Node 22+.
 2. Copy `.env.example` to `.env.local` and fill actual settings for the confirmed Supabase project `huusdwrwsmlrqrwsgvfv`. Keep secrets out of source control and chat.
 3. Inspect existing remote tables and migration history before applying `supabase/migrations/20261030045413_neutral_crm.sql`.
-4. Configure Google OAuth and callback URLs, then set `CRM_OWNER_EMAIL` and `AGENCY_SLUG`. The owner's first login creates an empty agency.
+4. Configure Google OAuth and callback URLs, then set `CRM_OWNER_EMAIL`. Each new broker starts with an empty agency and an email-based URL.
 5. Run `npm run env:check`, `npm run db:check`, `npm run check`, and `npm run dev`.
 
 The application uses neutral table names: agencies, agency_memberships, properties, leads, visits, public_submissions, audit_events and rate_limits. It no longer reads or writes the legacy `forma_` tables. The original migration remains as historical source. The user-requested removal of the four known legacy tables is prepared in `supabase/legacy-reset.sql`; it was executed against the confirmed project after verifying all four legacy tables were empty.
@@ -27,3 +27,9 @@ Saves are serialized in the browser, use optimistic concurrency across devices, 
 Read [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for exact setup, legacy removal, acceptance checks, backups and remaining operational work. The `crm_supabase` MCP entry is authenticated for the confirmed project; its tools are now available in this session. The existing `supabase` entry is a different project and must not be used for this database.
 
 The neutral schema and legacy cleanup have been applied remotely. Google login has been completed and the runtime DB connection is verified. The Storage secret key remains missing. Actual login, hosted uploads and deployment require those settings and acceptance verification. A passing local build is not proof of those external steps.
+
+## Spac branding and website URLs
+
+Platform branding is Spac. In Brand settings, owners can enable **Show company name in URL** and save their company name. The server allocates a unique name with prepared suffixes such as `-pro` and `-prime`; turning the checkbox off restores the reserved email-based URL. Historical URLs remain assigned to the same agency and redirect to its current address.
+
+Fresh installations require the neutral CRM migration, followed by image-access, gallery, platform-admin and `20261201150000_company_slugs.sql` migrations. Platform admin authorization is server-side: `PLATFORM_ADMIN_EMAILS` overrides the `CRM_OWNER_EMAIL` fallback.
