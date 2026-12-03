@@ -36,7 +36,7 @@ test('a rollback failure cannot replace a useful enquiry error and the connectio
 test('production Buy and Rent submissions save to broker leads without CAPTCHA or extra keys',async()=>{
  const db=new PGlite();try{
  await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$ select null::uuid $$;create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);`);
- for(const file of ['20261030045413_neutral_crm.sql','20261201090000_property_gallery.sql','20261201110000_platform_admin.sql','20261201150000_company_slugs.sql'])await db.exec(await readFile('supabase/migrations/'+file,'utf8'));
+ for(const file of ['20261030045413_neutral_crm.sql','20261201090000_property_gallery.sql','20261201110000_platform_admin.sql','20261201150000_company_slugs.sql','20261203120000_requirements_inbox.sql'])await db.exec(await readFile('supabase/migrations/'+file,'utf8'));
  const agency='00000000-0000-4000-8000-000000000001';await db.query("insert into agencies(id,slug) values($1,'test-agency')",[agency]);await db.query("insert into agency_slug_claims(slug,agency_id) values('test-agency',$1)",[agency]);
  let released=0;const c={query:async(sql:string,args?:unknown[])=>{const r=await db.query(sql,args);return {...r,rowCount:r.rows.length||r.affectedRows||0}},release(){released++}};
  const submit=action({connect:async()=>c},rate({NODE_ENV:'production',DATABASE_URL:'fixture-private-database-credential'}),()=>{throw Error('Refresh failed after commit')});
@@ -44,5 +44,9 @@ test('production Buy and Rent submissions save to broker leads without CAPTCHA o
  const rental={...withoutCaptcha,name:'Rental Buyer',phone:'9876543211',submissionId:'00000000-0000-4000-8000-000000000012',requirement:{...requirement,purpose:'rent',household:'Family',members:3,occupation:'Job',possession:'Next month',budgetMin:20000,budgetMax:30000}};
  assert.equal((await submit(rental)).ok,true);
  const leads=await db.query<{phone:string;purpose:string;budget:string;notes:string}>('select phone,purpose,budget,notes from leads order by phone');assert.equal(leads.rows.length,2);assert.equal(leads.rows[0].purpose,'sale');assert.match(leads.rows[0].notes,/Near a school/);assert.equal(leads.rows[1].purpose,'rent');assert.match(leads.rows[1].notes,/Members: 3/);assert.match(leads.rows[1].budget,/month/);assert.equal(released,3);const crm=await readRecords(c as any,agency);assert.equal(crm.leads.length,2);assert.ok(crm.leads.some(l=>l.name==='Rental Buyer'&&l.purpose==='rent'));
+ const repeat={...withoutCaptcha,submissionId:'00000000-0000-4000-8000-000000000013',requirement:{...requirement,budgetMin:100,budgetMax:979}};assert.equal((await submit(repeat)).ok,true);
+ const original=await db.query<{budget:string;requirement:{budgetMax:number}}>('select budget,requirement from leads where kind=$2 and phone=$1 order by created_at',[input.phone,'requirement']);assert.equal(original.rows.length,2);assert.equal(original.rows[0].requirement.budgetMax,7500000);assert.equal(original.rows[1].requirement.budgetMax,979);
+ assert.equal((await submit({...withoutCaptcha,requirement:undefined,submissionId:'00000000-0000-4000-8000-000000000014',notes:'Actual property enquiry'})).ok,true);const separated=await readRecords(c as any,agency);assert.equal(separated.leads.filter(l=>l.kind==='lead').length,1);assert.equal(separated.leads.filter(l=>l.kind==='requirement').length,3);
+
  }finally{await db.close()}
 });

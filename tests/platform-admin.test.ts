@@ -38,7 +38,7 @@ test('platform UI exposes separate moderation and traffic views and a clear clos
 test('moderation, public visibility, visitor statistics and admin-only data survive real SQL roundtrips',async()=>{
  const db=new PGlite();try{
  await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email text,created_at timestamptz default now(),last_sign_in_at timestamptz);create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);`);
- for(const name of ['20261030045413_neutral_crm.sql','20261201090000_property_gallery.sql','20261201110000_platform_admin.sql','20261201150000_company_slugs.sql'])await db.exec(await readFile('supabase/migrations/'+name,'utf8'));
+ for(const name of ['20261030045413_neutral_crm.sql','20261201090000_property_gallery.sql','20261201110000_platform_admin.sql','20261201150000_company_slugs.sql','20261203120000_requirements_inbox.sql'])await db.exec(await readFile('supabase/migrations/'+name,'utf8'));
  const admin='00000000-0000-4000-8000-000000000001',owner='00000000-0000-4000-8000-000000000002',agency='00000000-0000-4000-8000-000000000003';
  await db.query("insert into auth.users(id,email) values($1,'admin@example.com'),($2,'broker@example.com')",[admin,owner]);
  await db.query("insert into agencies(id,slug,broker) values($1,'test-agency',$2::jsonb)",[agency,JSON.stringify(emptyWorkspace('test-agency').broker)]);

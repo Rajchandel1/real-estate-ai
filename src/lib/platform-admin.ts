@@ -15,7 +15,7 @@ export async function readPlatformDashboard(query:string,page:number){
    (select string_agg(u.email,', ') from public.agency_memberships m join auth.users u on u.id=m.user_id where m.agency_id=a.id and m.role='owner') owner_email,
    exists(select 1 from public.agency_memberships m join public.platform_user_controls uc on uc.user_id=m.user_id where m.agency_id=a.id and m.role='owner' and uc.disabled) owner_disabled,
    (select count(*)::int from public.properties p where p.agency_id=a.id) listings,
-   (select count(*)::int from public.leads l where l.agency_id=a.id) leads,
+   (select count(*)::int from public.leads l where l.agency_id=a.id and l.kind='lead') leads,
    (select count(*)::int from public.agency_visitors_daily v where v.agency_id=a.id and v.day=(now() at time zone 'Asia/Kolkata')::date) visitors_today,
    (select count(distinct visitor_hash)::int from public.agency_visitors_daily v where v.agency_id=a.id and v.day>=(now() at time zone 'Asia/Kolkata')::date-29) visitors_30d,
    (select coalesce(sum(page_views),0)::int from public.agency_visitors_daily v where v.agency_id=a.id and v.day>=(now() at time zone 'Asia/Kolkata')::date-29) views_30d,

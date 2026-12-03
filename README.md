@@ -33,3 +33,7 @@ The neutral schema and legacy cleanup have been applied remotely. Google login h
 Platform branding is Spac. In Brand settings, owners can enable **Show company name in URL** and save their company name. The server allocates a unique name with prepared suffixes such as `-pro` and `-prime`; turning the checkbox off restores the reserved email-based URL. Historical URLs remain assigned to the same agency and redirect to its current address.
 
 Fresh installations require the neutral CRM migration, followed by image-access, gallery, platform-admin and `20261201150000_company_slugs.sql` migrations. Platform admin authorization is server-side: `PLATFORM_ADMIN_EMAILS` overrides the `CRM_OWNER_EMAIL` fallback.
+
+## Requirements inbox and amounts
+
+Lead CRM separates normal property enquiries from customer requirement forms. Each requirement submission has its own record, including repeat submissions from the same phone number. Apply `20261203120000_requirements_inbox.sql` to add the inbox fields and restore separate legacy submissions from their saved messages. Money inputs and displays do not round amounts; CSV `price` is in rupees by default, with an optional explicit `price_unit` of `rupees`, `lakh` or `crore`.
