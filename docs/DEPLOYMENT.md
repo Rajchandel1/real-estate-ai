@@ -27,8 +27,8 @@ Confirmed Supabase project: `huusdwrwsmlrqrwsgvfv`. The existing `supabase` MCP 
 ## Environment and authentication
 
 - Copy `.env.example` to `.env.local` and fill actual values. Never paste secrets in chat. Obtain the original project's publishable key, server secret key and pooler connection string. URL-encode special characters in DB passwords.
-- Set an HTTPS `APP_ORIGIN` in production. Configure Google OAuth in Supabase and Google Cloud; allow the deployed `/auth/callback` URL and local callback for development. The Google Cloud callback is Supabase's `/auth/v1/callback` URL.
-- Create a Cloudflare Turnstile widget restricted to the real host. Configure both Turnstile keys and a random `RATE_LIMIT_SECRET`. Production enquiries fail closed if these are missing.
+- `APP_ORIGIN` is optional; use your HTTPS site origin if enabling CAPTCHA hostname verification. Configure Google OAuth in Supabase and Google Cloud; allow the deployed `/auth/callback` URL and local callback for development. The Google Cloud callback is Supabase's `/auth/v1/callback` URL.
+- Standard enquiries save directly to the broker CRM without Turnstile or an additional rate-limit key. CAPTCHA is optional: configure both Turnstile keys only if you want to enable it. Rate limiting uses the existing private database credential unless `RATE_LIMIT_SECRET` is explicitly configured.
 - On Vercel, the app uses the platform's sanitized client IP header. On other hosts only set `TRUST_PROXY=true` when the proxy overwrites incoming forwarding headers. Otherwise the shared fallback limit applies; add CDN rate limiting before public exposure.
 - Run `npm run env:check -- --production`, `npm run db:check`, then `npm run check`.
 

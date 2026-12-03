@@ -20,7 +20,7 @@ The application uses neutral table names: agencies, agency_memberships, properti
 
 Only approved agency memberships can read or mutate private records. Owners manage agents in Settings, branding and destructive workspace changes. New Google users can sign in but do not gain agency access until an owner grants it. Direct anon/authenticated table access is denied; privileged database and Storage credentials stay server-only.
 
-Saves are serialized in the browser, use optimistic concurrency across devices, and persist changed entities transactionally. On a conflict, reload before retrying. Public enquiries use scoped idempotency, atomic throttling, Turnstile in production, future-time validation and a database-enforced visit slot constraint. Image uploads use signed URLs, bucket MIME/size limits and a server file-signature check.
+Saves are serialized in the browser, use optimistic concurrency across devices, and persist changed entities transactionally. On a conflict, reload before retrying. Public enquiries use scoped idempotency, atomic throttling, optional Turnstile when both keys are configured, future-time validation and a database-enforced visit slot constraint. Image uploads use signed URLs, bucket MIME/size limits and a server file-signature check.
 
 ## Live cutover
 
