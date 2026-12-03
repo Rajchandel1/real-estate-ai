@@ -53,3 +53,35 @@
 .url-checkbox{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}.url-checkbox input{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent)}.agency-url-preview{padding:16px;border:1px solid #e5e7ef;background:#f8f9fc;border-radius:12px;min-width:0}.agency-url-preview>span{display:block;font-size:11px;color:#858b99;margin-bottom:7px}.agency-url-preview>a{font-weight:750;overflow-wrap:anywhere;color:var(--accent)}.agency-url-preview .hint{line-height:1.7;margin-bottom:0}
 
 .inbox-tabs{background:#f7f8fc}.inbox-tabs button{font-size:13px;font-weight:750;padding:20px 16px}.inbox-tabs button.selected{background:white}.inbox-tabs button[aria-selected=true]{color:var(--accent)}
+
+/* On smaller screens, each existing table row becomes a labelled, actionable card. */
+@media(max-width:900px){
+ .table-scroll:has(>.responsive-table),.platform-table-scroll:has(>.responsive-table){overflow:visible;min-width:0}
+ .responsive-table,.platform-table.responsive-table{display:block;min-width:0!important;width:100%;border-collapse:separate}
+ .responsive-table thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .responsive-table tbody{display:grid;gap:12px;padding:12px}
+ .responsive-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;border:1px solid #e5e9f1;border-radius:15px;background:#fff;box-shadow:0 3px 12px #18273c04;overflow:hidden;padding:16px}
+ .responsive-table tbody td,.platform-table.responsive-table tbody td{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:0;border:0;min-width:0;max-width:none;font-size:13px;overflow-wrap:anywhere}
+ .responsive-table td[data-label]::before{content:attr(data-label);display:block;font-size:10px;line-height:1.4;letter-spacing:.4px;font-weight:750;color:#8792a4;text-transform:uppercase}
+ .responsive-table tbody td.table-primary{grid-column:1/-1;padding:0 0 13px;border-bottom:1px solid #edf0f5;gap:4px}
+ .responsive-table td.table-primary::before{display:none}
+ .responsive-table td.table-primary b{font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+ .responsive-table .person{width:100%;align-items:flex-start;gap:10px}
+ .responsive-table .person>div{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+ .responsive-table .person-dot{flex-shrink:0}
+ .responsive-table td.table-primary a:not(.btn){display:inline-flex;align-items:center;min-height:36px;font-size:13px;color:var(--accent,#5866d7);overflow-wrap:anywhere}
+ .responsive-table td.table-primary small{margin:0;font-size:11px}
+ .responsive-table td.table-primary a[href^="tel:"]{min-height:44px;background:#f7f8fc;border-radius:8px;padding:6px 10px}
+ .responsive-table tbody td.table-money{grid-column:1/-1;background:#f7f8fc;border-radius:10px;padding:11px 13px;font-size:17px;font-weight:750;color:var(--ink)}
+ .responsive-table tbody td.table-actions{grid-column:1/-1;padding-top:12px;border-top:1px solid #edf0f5;align-items:stretch}
+ .responsive-table td.table-actions::before{display:none}
+ .responsive-table td.table-actions button,.responsive-table td.table-actions a{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:12px;padding:10px 14px;background:#f0efff;color:var(--accent,#5866d7)}
+ .responsive-table td.table-actions .danger{background:#fff0f1;color:#bd424b}
+ .responsive-table td select{width:100%;min-height:44px;margin:0;padding:10px;font-size:16px}
+ .responsive-table td .badge{max-width:100%;white-space:normal;line-height:1.5}
+ .responsive-table td[colspan]{grid-column:1/-1;text-align:center;align-items:center}
+ .platform-table.responsive-table td small{overflow-wrap:anywhere;max-width:100%}
+ .platform-table.responsive-table tbody td:last-child:not(.table-actions){align-self:start}
+}
+
+@media(max-width:900px){.card .tabs:not(.inbox-tabs){flex-wrap:wrap;gap:6px;padding:12px;overflow:visible}.card .tabs:not(.inbox-tabs) button{padding:10px 12px;border:1px solid #e6e9f1;border-radius:9px;background:#f8f9fc;min-height:40px}.card .tabs:not(.inbox-tabs) button.selected{border-color:var(--accent);background:#f0efff}.card .inbox-tabs{padding:0 10px;gap:6px}.card .inbox-tabs button{flex:1;min-width:0;padding:16px 8px;font-size:12px}}

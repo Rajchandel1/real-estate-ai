@@ -18,17 +18,20 @@ try{
  let sequence=0;const jobs=new Map<number,{resolve:(value:any)=>void;reject:(e:Error)=>void}>();ws.onmessage=e=>{const d=JSON.parse(String(e.data));const job=jobs.get(d.id);if(job){jobs.delete(d.id);d.error?job.reject(Error(d.error.message)):job.resolve(d.result)}};
  const call=(method:string,params:Record<string,unknown>={})=>new Promise<any>((resolve,reject)=>{const id=++sequence;jobs.set(id,{resolve,reject});ws!.send(JSON.stringify({id,method,params}))});
  const evaluate=async(expression:string)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.text);return r.result.value};
- await call('Page.enable');const results=[];
- for(const tab of ['agencies','users','listings','traffic']){
-  const markup=renderUI('src/components/platform-admin-dashboard.tsx','PlatformAdminDashboard',{data,tab,query:'',page:1,adminEmails:['admin@example.com']},seedWorkspace());
+ await call('Page.enable');const results=[];const workspace=seedWorkspace();workspace.leads.push({...workspace.leads[0],id:'requirement-fixture',name:'Requirement Customer',kind:'requirement',budget:'100 - 1000',type:'apartment',notes:'CUSTOMER REQUIREMENT\nLocation: Baner'});
+ const views=[...['leads','visits'].map(section=>({name:'crm-'+section,file:'src/components/crm.tsx',exportName:'CRM',props:{section}})),{name:'crm-requirements',file:'src/components/crm.tsx',exportName:'CRM',props:{section:'leads',initialLeadView:'requirements'}},...['agencies','users','listings','traffic'].map(tab=>({name:'admin-'+tab,file:'src/components/platform-admin-dashboard.tsx',exportName:'PlatformAdminDashboard',props:{data,tab,query:'',page:1,adminEmails:['admin@example.com']}}))];
+ let screenshot='';
+ for(const view of views){
+  const markup=renderUI(view.file,view.exportName,view.props,workspace);
   await call('Page.navigate',{url:'data:text/html;charset=utf-8,'+encodeURIComponent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body>${markup}</body></html>`)});
-  for(const width of [320,390,768,1440]){
+  for(const width of [320,375,390,768,1024,1440]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<768});
    await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
-   const overflow=await evaluate('document.documentElement.scrollWidth>document.documentElement.clientWidth+1');results.push({tab,width,overflow});
+   const state=await evaluate(`(()=>{const mobile=innerWidth<=900;const tables=[...document.querySelectorAll('.responsive-table')];return {pageOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,tableOverflow:mobile&&tables.some(t=>t.parentElement.scrollWidth>t.parentElement.clientWidth+1),wrongLayout:tables.some(t=>getComputedStyle(t.querySelector('tbody tr')).display!==(mobile?'grid':'table-row')),smallControls:mobile&&[...document.querySelectorAll('.responsive-table .table-actions button,.responsive-table td select,.responsive-table td.table-primary a[href^=\"tel:\"]')].some(e=>e.getBoundingClientRect().height<43)}})()`);results.push({view:view.name,width,...state});
+   if(view.name==='crm-leads'&&width===390){await evaluate("document.querySelector('.responsive-table tbody tr').scrollIntoView({block:'start'});window.scrollBy(0,-80)");const shot=await call('Page.captureScreenshot',{format:'png'});screenshot=path.join(os.tmpdir(),'spac-mobile-leads-'+Date.now()+'.png');fs.writeFileSync(screenshot,Buffer.from(shot.data,'base64'));}
   }
  }
- console.log(JSON.stringify({adminLayoutChecks:results.length,overflow:results.filter(r=>r.overflow)}));if(results.some(r=>r.overflow))process.exitCode=1;
+ const failures=results.filter(r=>r.pageOverflow||r.tableOverflow||r.wrongLayout||r.smallControls);console.log(JSON.stringify({responsiveTableChecks:results.length,failures,screenshot}));if(failures.length)process.exitCode=1;
  await Promise.race([call('Browser.close').catch(()=>{}),new Promise(r=>setTimeout(r,1000))]);
 }catch(e){console.error(e instanceof Error?e.message:'Browser check failed');process.exitCode=1}finally{
  ws?.close();if(browser.exitCode===null)browser.kill();
