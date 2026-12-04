@@ -1,1 +1,2 @@
-export default function Loading(){return <main className="site-container page-skeleton" aria-busy="true" aria-label="Opening property"><div className="skeleton sk-title"/><div className="skeleton sk-banner"/><div className="sk-row"><div className="skeleton sk-card"/><div className="skeleton sk-card"/></div></main>}
+import {AgencyLoader} from '@/components/agency-brand';
+export default function Loading(){return <AgencyLoader/>}

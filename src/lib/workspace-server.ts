@@ -34,10 +34,14 @@ export async function writePrivateWorkspace(payload:Workspace,revision:number){
  await c.query('COMMIT');return {revision:result.rows[0].revision,slug:address.slug,previousSlug:rows[0].slug};
  }catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}
 }
-export const readPublicWorkspace=cache(async(slug:string)=>{
+export const readPublicBrand=cache(async(slug:string)=>{
  const agency=await pool.query<{id:string;broker:Broker;slug:string}>(`select a.id,a.broker,a.slug from public.agency_slug_claims sc join public.agencies a on a.id=sc.agency_id where sc.slug=$1 and ${PUBLIC_AGENCY_AVAILABLE}`,[slug]);if(!agency.rows[0])return null;
- const {id,broker,slug:canonicalSlug}=agency.rows[0];const result=await pool.query(`select p.* from public.properties p where p.agency_id=$1 and p.status='Active' and ${PUBLIC_LISTING_AVAILABLE} order by p.featured desc,p.created_at desc limit 1000`,[id]);
- return {version:2,broker:{...broker,slug:canonicalSlug},properties:result.rows.map(r=>fromRow<Property>(r)),leads:[],visits:[]} satisfies Workspace;
+ const {id,broker,slug:canonicalSlug}=agency.rows[0];return {id,broker:{...broker,slug:canonicalSlug}};
+});
+export const readPublicWorkspace=cache(async(slug:string)=>{
+ const agency=await readPublicBrand(slug);if(!agency)return null;
+ const result=await pool.query(`select p.* from public.properties p where p.agency_id=$1 and p.status='Active' and ${PUBLIC_LISTING_AVAILABLE} order by p.featured desc,p.created_at desc limit 1000`,[agency.id]);
+ return {version:2,broker:agency.broker,properties:result.rows.map(r=>fromRow<Property>(r)),leads:[],visits:[]} satisfies Workspace;
 });
 export const readPublicProperty=cache(async(slug:string,propertyId:string)=>{
  if(!/^[a-z0-9-]{2,80}$/.test(slug)||propertyId.length>100)return null;

@@ -7,7 +7,7 @@ export type VisitStatus='Requested'|'Confirmed'|'Completed'|'Cancelled';
 export interface Property {id:string;title:string;purpose:Purpose;type:PropertyType;price:number;bhk:number;baths:number;sqft:number;carpetArea?:number;location:string;city:string;status:PropertyStatus;featured:boolean;description:string;amenities:string[];image:string;images?:string[];furnishing:string;societyName:string;floorNumber?:number;totalFloors?:number;createdAt:string;views:number}
 export interface Lead {kind?:'lead'|'requirement';requirement?:BuyerRequirement;id:string;name:string;phone:string;email:string;status:LeadStatus;source:string;purpose:Purpose;budget:string;location:string;type:string;bhk:string;interests:string[];notes:string;createdAt:string}
 export interface Visit {id:string;leadId:string;propertyId:string;date:string;time:string;status:VisitStatus;createdAt:string}
-export interface Broker {showCompanyNameInUrl?:boolean;showRequirementOnArrival?:boolean;name:string;tagline:string;city:string;phone:string;email:string;about:string;color:string;siteColor:string;slug:string}
+export interface Broker {logo?:string;showCompanyNameInUrl?:boolean;showRequirementOnArrival?:boolean;name:string;tagline:string;city:string;phone:string;email:string;about:string;color:string;siteColor:string;slug:string}
 export interface Workspace {version:number;broker:Broker;properties:Property[];leads:Lead[];visits:Visit[]}
 export const uid=()=>crypto.randomUUID();
 export const dateKey=()=>new Date().toLocaleDateString('en-CA');

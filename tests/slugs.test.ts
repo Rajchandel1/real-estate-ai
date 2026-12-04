@@ -31,8 +31,9 @@ test('company URL opt-in, collisions, owner-only changes and old links work thro
  const adapter={query:async(sql:string,args?:unknown[])=>{const r=await db.query(sql,args);return {...r,rowCount:r.rows.length||r.affectedRows||0}},release(){}};
  const pool={...adapter,connect:async()=>adapter};let member={agencyId:a,userId:u,role:'owner',slug:'alice-one',timeZone:'Asia/Kolkata'};
  const server=loadServer('src/lib/workspace-server.ts',{'@/lib/db':{pool},'@/lib/authz':{requireAgency:async()=>member,assertAgencyOpen:async()=>{}},'./validation':{workspaceSchema,visitIsFuture},'./records':{readRecords,syncRecords,fromRow},'./agency-slugs':{chooseAgencySlug},'./platform-visibility':{PUBLIC_AGENCY_AVAILABLE,PUBLIC_LISTING_AVAILABLE}});
- let first={...emptyWorkspace('alice-one'),broker:{...emptyWorkspace('alice-one').broker,name:'Green Homes',showCompanyNameInUrl:true}};
+ let first={...emptyWorkspace('alice-one'),broker:{...emptyWorkspace('alice-one').broker,name:'Green Homes',logo:'https://example.com/company-logo.png',showCompanyNameInUrl:true}};
  const saved=await server.writePrivateWorkspace(first,0);assert.equal(saved.slug,'green-homes');assert.equal((await server.readPublicWorkspace('alice-one')).broker.slug,'green-homes');
+ assert.equal((await server.readPublicWorkspace('alice-one')).broker.logo,'https://example.com/company-logo.png');
  member={...member,agencyId:b,userId:v,slug:'alice-one-pro'};
  const second={...first,broker:{...first.broker,slug:'forged-address'}};const duplicate=await server.writePrivateWorkspace(second,0);assert.equal(duplicate.slug,'green-homes-pro');
  member={...member,agencyId:a,userId:u,slug:'green-homes'};

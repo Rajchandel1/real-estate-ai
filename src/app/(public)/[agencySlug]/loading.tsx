@@ -1,1 +1,2 @@
-export default function Loading(){return <main className="page-skeleton" aria-busy="true"><div className="skeleton sk-title"/><div className="skeleton sk-banner"/><div className="sk-row">{[0,1,2].map(i=><div className="skeleton sk-card" key={i}/>)}</div></main>}
+import {AgencyLoader} from '@/components/agency-brand';
+export default function Loading(){return <AgencyLoader/>}
